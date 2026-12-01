@@ -7,7 +7,7 @@ numpydoc
 cython
 filelock
 mne==1.13.2
-mne-bids==0.19.0
+mne-bids==0.20.0
 mne[data]>=1.13.2
 seaborn>=0.13.2
 scikit-learn==1.8.0
