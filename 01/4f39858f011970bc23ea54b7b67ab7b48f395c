@@ -1,0 +1,21 @@
+doc/requirements.txt
+  s_2d749c8c6b7573::t_c0ed17efb79301 10
+setup.py
+  s_2d749c8c6b7573::t_faf480949f4acd 58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "014f39858f011970bc23ea54b7b67ab7b48f395c",
+  "prompts": {},
+  "sessions": {
+    "s_2d749c8c6b7573": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5c3a52f5-169c-482b-82f8-4f9b226dba64",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Gregoire CATTAN <gregoire.cattan@ibm.com>"
+    }
+  }
+}
