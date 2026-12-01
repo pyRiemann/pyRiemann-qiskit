@@ -1,0 +1,19 @@
+Dockerfile
+  s_2d749c8c6b7573::t_35bd31ff7e90bc 11,15-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7743e3ac36ecd2e01f615d6560ac813be60962e0",
+  "prompts": {},
+  "sessions": {
+    "s_2d749c8c6b7573": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5c3a52f5-169c-482b-82f8-4f9b226dba64",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Gregoire CATTAN <gregoire.cattan@ibm.com>"
+    }
+  }
+}
