@@ -54,7 +54,7 @@ setup(name='pyriemann-qiskit',
                                 'sphinx-gallery',
                                 'sphinx-bootstrap_theme',
                                 'numpydoc',
-                                'mne==1.11.0',
+                                'mne==1.13.2',
                                 'mne-bids==0.19.0',
                                 'seaborn>=0.12.1',
                                 'moabb==1.7.2',
@@ -64,6 +64,6 @@ setup(name='pyriemann-qiskit',
                       # GPU optimization not available on all platform.
                       # See https://github.com/Qiskit/qiskit-aer/issues/929#issuecomment-691716936
                       'optim': ['qiskit-symb==0.6.0', 'symengine==0.14.1'],
-                      'optim_linux': ['qiskit-aer-gpu==0.15.1']},
+                      'optim_linux': ['qiskit-aer-gpu==0.18.2']},
       zip_safe=False,
 )

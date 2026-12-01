@@ -21,9 +21,12 @@ jobs:
           key: light_benchmark_nch_qaoacv.yml
       - name: Install dependencies
         run: |
-          pip install --force-reinstall "setuptools<75"
-          pip install --no-build-isolation -r doc/requirements.txt
-          pip install --no-build-isolation .
+          pip install uv
+          uv venv --allow-existing
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$PWD/.venv" >> "$GITHUB_ENV"
+          uv pip install -r doc/requirements.txt
+          uv pip install .
       - name: Run benchmark script (PR)
         id: run-benchmark-pr
         run: |
@@ -33,9 +36,12 @@ jobs:
           ref: 'main'
       - name: Install dependencies
         run: |
-          pip install --force-reinstall "setuptools<75"
-          pip install --no-build-isolation -r doc/requirements.txt
-          pip install --no-build-isolation .
+          pip install uv
+          uv venv --allow-existing
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$PWD/.venv" >> "$GITHUB_ENV"
+          uv pip install -r doc/requirements.txt
+          uv pip install .
       - name: Run benchmark script (main)
         id: run-benchmark-main
         run: |
