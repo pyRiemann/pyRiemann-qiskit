@@ -1,0 +1,23 @@
+.github/workflows/light_benchmark_nch_min_hull.yml
+  s_2d749c8c6b7573::t_bfa00edf678f65 25-29,40-44
+.github/workflows/light_benchmark_nch_qaoacv.yml
+  s_2d749c8c6b7573::t_bfa00edf678f65 25-29,40-44
+.github/workflows/light_benchmark.yml
+  s_2d749c8c6b7573::t_bfa00edf678f65 27-31,42-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9502ebdf72052d4caf025a8e0911beb0a2d07594",
+  "prompts": {},
+  "sessions": {
+    "s_2d749c8c6b7573": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5c3a52f5-169c-482b-82f8-4f9b226dba64",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Gregoire CATTAN <gregoire.cattan@ibm.com>"
+    }
+  }
+}
