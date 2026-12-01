@@ -20,7 +20,7 @@ qiskit_algorithms==0.4.0
 qiskit_machine_learning==0.9.1
 qiskit_ibm_runtime==0.51.0
 qiskit-addon-opt-mapper==0.1.0
-qiskit-aer==0.17.2
+qiskit-aer==0.18.2
 scipy==1.17.1
 moabb==1.7.2
 pyriemann==0.12
