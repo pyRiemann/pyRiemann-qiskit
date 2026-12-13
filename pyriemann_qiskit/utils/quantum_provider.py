@@ -106,10 +106,13 @@ class SymbFidelityStatevectorKernel:
 
         kernel_matrix = np.zeros((x_vec_len, y_vec_len))
 
-        chunck = x_vec_len // self.n_jobs
+        if x_vec_len == 0:
+            return kernel_matrix
 
-        def compute_fidelity_partial_matrix(i_thread):
-            for i in range(i_thread * chunck, (i_thread + 1) * chunck):
+        row_chunks = np.array_split(np.arange(x_vec_len), min(self.n_jobs, x_vec_len))
+
+        def compute_fidelity_partial_matrix(row_indices):
+            for i in row_indices:
                 x = x_vec[i]
                 for j in range(i if is_sim else y_vec_len):
                     y = y_vec[j]
@@ -125,12 +128,12 @@ class SymbFidelityStatevectorKernel:
             return kernel_matrix
 
         if self.n_jobs == 1:
-            return compute_fidelity_partial_matrix(0)
+            return compute_fidelity_partial_matrix(row_chunks[0])
         else:
             print("n_jobs greater than 1, parallelizing")
             results = joblib.Parallel(n_jobs=self.n_jobs)(
-                joblib.delayed(compute_fidelity_partial_matrix)(i_thread)
-                for i_thread in range(self.n_jobs)
+                joblib.delayed(compute_fidelity_partial_matrix)(row_indices)
+                for row_indices in row_chunks
             )
             for result in results:
                 kernel_matrix += result
