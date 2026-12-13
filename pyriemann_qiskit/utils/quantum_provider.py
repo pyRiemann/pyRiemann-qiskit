@@ -111,7 +111,7 @@ class SymbFidelityStatevectorKernel:
         def compute_fidelity_partial_matrix(i_thread):
             for i in range(i_thread * chunck, (i_thread + 1) * chunck):
                 x = x_vec[i]
-                for j in range(i if is_sim else y_vec_len):
+                for j in range(i + 1 if is_sim else y_vec_len):
                     y = y_vec[j]
                     if isinstance(x, np.float64):
                         # Pegagos implementation
