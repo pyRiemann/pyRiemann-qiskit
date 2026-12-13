@@ -109,9 +109,7 @@ class SymbFidelityStatevectorKernel:
         if x_vec_len == 0:
             return kernel_matrix
 
-        row_chunks = np.array_split(
-            np.arange(x_vec_len), min(self.n_jobs, x_vec_len)
-        )
+        row_chunks = np.array_split(np.arange(x_vec_len), min(self.n_jobs, x_vec_len))
 
         def compute_fidelity_partial_matrix(row_indices):
             for i in row_indices:
