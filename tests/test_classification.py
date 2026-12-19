@@ -309,6 +309,19 @@ def test_quantic_mdm_mutating_initial_points_does_not_affect_other():
 
 
 # ---------------------------------------------------------------------------
+# Regression: NearestConvexHull.fit returns the instance
+# ---------------------------------------------------------------------------
+
+
+def test_nch_fit_returns_self(get_dataset):
+    X, y = get_dataset(10, 3, 2, "bin_cov")
+    nch = NearestConvexHull(n_jobs=1, n_samples_per_hull=3)
+    assert nch.fit(X, y) is nch
+    # fit_transform relies on it
+    assert nch.fit_transform(X, y).shape == (10, 2)
+
+
+# ---------------------------------------------------------------------------
 # Regression: optimizer instances not shared between instances
 # ---------------------------------------------------------------------------
 

@@ -25,6 +25,8 @@ v0.7.0 (dev)
   fixes the probabilities of ``QuanticSVM(pegasos=True)``, which were inverted,
   and removes the use of the ``probability`` parameter of ``SVC``, deprecated in
   scikit-learn 1.9.
+- Fix ``NearestConvexHull.fit``, which returned ``None`` instead of the instance.
+  ``fit_transform`` and chained calls such as ``fit(X, y).predict(X)`` raised an error.
 - Fix ``QuantumStateDiscriminator.fit``: each trial is normalized to unit trace
   before averaging, so every trial has the same weight in its class state
   whatever its power. Before, the covariances were averaged and normalized
