@@ -1,6 +1,8 @@
 """Quantum-enhanced SVM classifier."""
 
+import numpy as np
 from qiskit_machine_learning.algorithms import QSVC, PegasosQSVC
+from scipy.special import softmax
 from sklearn.svm import SVC
 
 from ...utils.hyper_params_factory import gen_zz_feature_map
@@ -37,9 +39,10 @@ class QuanticSVM(QuanticClassifierBase):
         Moved to :mod:`pyriemann_qiskit.classification.wrappers.quantic_svm`.
     .. versionchanged:: 0.7.0
         `predict` uses the decision function of QSVC instead of `predict_proba`.
-        With few training samples, the two methods can disagree because
-        probabilities are calibrated with an internal cross-validation.
-        `seed` is also used for this cross-validation.
+        `predict_proba` applies a softmax to the decision function, so that it
+        is consistent with `predict`. Probabilities are not calibrated. Use
+        :class:`sklearn.calibration.CalibratedClassifierCV` if calibrated
+        probabilities are needed.
 
     Parameters
     ----------
@@ -75,8 +78,7 @@ class QuanticSVM(QuanticClassifierBase):
                       default=Callable[int, ZZFeatureMap]
         Function generating a feature map to encode data into a quantum state.
     seed : int | None, default=None
-        Random seed for the simulation and for the probability estimates
-        of (Q)SVC.
+        Random seed for the simulation
     use_fidelity_state_vector_kernel: boolean, default=True
         if True, use a FidelitystatevectorKernel for simulation.
     use_qiskit_symb: boolean, default=True
@@ -165,16 +167,39 @@ class QuanticSVM(QuanticClassifierBase):
                     gamma=self.gamma,
                     C=self.C,
                     max_iter=max_iter,
-                    probability=True,
-                    random_state=self.seed,
+                    break_ties=True,
                 )
         else:
             max_iter = -1 if self.max_iter is None else self.max_iter
             classifier = SVC(
-                gamma=self.gamma,
-                C=self.C,
-                max_iter=max_iter,
-                probability=True,
-                random_state=self.seed,
+                gamma=self.gamma, C=self.C, max_iter=max_iter, break_ties=True
             )
         return classifier
+
+    def predict_proba(self, X):
+        """Predict class probabilities for X.
+
+        Probabilities are the softmax of the decision function. For two
+        classes, this is the sigmoid of the decision function. The most probable
+        class is the class returned by `predict`, but the probabilities are not
+        calibrated.
+
+        Parameters
+        ----------
+        X : ndarray, shape (n_samples, n_features)
+            Test samples.
+
+        Returns
+        -------
+        prob : ndarray, shape (n_samples, n_classes)
+            Class probabilities for each sample. prob[i, j] is the probability
+            that sample i belongs to class j.
+        """
+        scores = self._classifier.decision_function(X)
+        if scores.ndim == 1:
+            if self.quantum and self.pegasos:
+                # Positive scores are for the first class with PegasosQSVC,
+                # and for the second class with (Q)SVC
+                scores = -scores
+            scores = np.column_stack([-scores, scores]) / 2
+        return softmax(scores, axis=1)

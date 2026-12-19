@@ -6,6 +6,7 @@ from conftest import BinaryFVT, MultiClassFVT
 from pyriemann.classification import TangentSpace
 from pyriemann.estimation import XdawnCovariances
 from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import make_pipeline
 
@@ -434,26 +435,40 @@ def test_score_unknown_labels():
         clf.score(X, np.full(len(y), "b"))
 
 
-def test_quantum_svm_predict_does_not_use_proba():
-    """Probability estimates can be inverted when there are few samples"""
-    X, _, y = _separable_data([0, 1])
+@pytest.mark.parametrize("n_classes", [2, 3])
+def test_classical_svm_proba_matches_predict(n_classes):
+    """With overlapping classes and few samples"""
+    rs = np.random.RandomState(42)
+    for n_samples in [12, 24, 60]:
+        y = np.arange(n_samples) % n_classes
+        X = rs.normal(size=(n_samples, 2)) + y[:, np.newaxis]
+        clf = QuanticSVM(quantum=False, verbose=False).fit(X, y)
+        X_test = rs.normal(scale=2, size=(200, 2)) + 1
+        proba = clf.predict_proba(X_test)
+        np.testing.assert_allclose(proba.sum(axis=1), 1)
+        np.testing.assert_array_equal(proba.argmax(axis=1), clf.predict(X_test))
+
+
+@pytest.mark.parametrize("pegasos", [False, True])
+def test_quantum_svm_proba_matches_predict(pegasos):
+    X, _, y = _separable_data(["Target", "NonTarget"])
     clf = QuanticSVM(
         quantum=True,
+        pegasos=pegasos,
         verbose=False,
         seed=42,
         use_qiskit_symb=False,
         gen_feature_map=gen_x_feature_map(),
     ).fit(X, y)
-    clf._classifier.predict_proba = lambda X: np.eye(2)[1 - y]
+    proba = clf.predict_proba(X)
+    np.testing.assert_allclose(proba.sum(axis=1), 1)
     np.testing.assert_array_equal(clf.predict(X), y)
+    np.testing.assert_array_equal(clf.classes_[proba.argmax(axis=1)], y)
 
 
-def test_svm_seed_makes_proba_reproducible():
-    rs = np.random.RandomState(42)
-    X, y = rs.normal(size=(20, 2)), np.arange(20) % 2
-    probas = [
-        QuanticSVM(quantum=False, verbose=False, seed=seed).fit(X, y).predict_proba(X)
-        for seed in (1, 1, 2)
-    ]
-    np.testing.assert_array_equal(probas[0], probas[1])
-    assert not np.allclose(probas[0], probas[2])
+def test_svm_with_calibration():
+    X, _, y = _separable_data(["Target", "NonTarget"])
+    clf = QuanticSVM(quantum=False, verbose=False)
+    clf = CalibratedClassifierCV(clf, ensemble=False).fit(X, y)
+    np.testing.assert_allclose(clf.predict_proba(X).sum(axis=1), 1)
+    np.testing.assert_array_equal(clf.predict(X), y)

@@ -19,7 +19,12 @@ v0.7.0 (dev)
   quantum classifier wrapper.
 - ``QuanticSVM.predict`` uses the decision function of QSVC instead of its
   probability estimates, which are unreliable with few training samples.
-  ``seed`` is now used for the probability estimates of SVC and QSVC.
+- ``QuanticSVM.predict_proba`` applies a softmax to the decision function, so that
+  it is consistent with ``predict``. Probabilities change and are not calibrated:
+  use ``sklearn.calibration.CalibratedClassifierCV`` if this is needed. This also
+  fixes the probabilities of ``QuanticSVM(pegasos=True)``, which were inverted,
+  and removes the use of the ``probability`` parameter of ``SVC``, deprecated in
+  scikit-learn 1.9.
 - Fix ``QuantumStateDiscriminator.fit``: each trial is normalized to unit trace
   before averaging, so every trial has the same weight in its class state
   whatever its power. Before, the covariances were averaged and normalized
