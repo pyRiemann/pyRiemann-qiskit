@@ -21,7 +21,10 @@ from pyriemann_qiskit.classification import (
 from pyriemann_qiskit.optimization.docplex import build_qaoa_ansatz
 from pyriemann_qiskit.utils.dataset import get_mne_sample
 from pyriemann_qiskit.utils.filtering import NaiveDimRed
-from pyriemann_qiskit.utils.hyper_params_factory import create_mixer_rotational_X_gates
+from pyriemann_qiskit.utils.hyper_params_factory import (
+    create_mixer_rotational_X_gates,
+    gen_x_feature_map,
+)
 
 
 @pytest.mark.parametrize(
@@ -428,3 +431,28 @@ def test_score_unknown_labels():
     clf = QuanticSVM(quantum=False, verbose=False).fit(X, y)
     with pytest.raises(ValueError, match="not seen during fit"):
         clf.score(X, np.full(len(y), "b"))
+
+
+def test_quantum_svm_predict_does_not_use_proba():
+    """Probability estimates can be inverted when there are few samples"""
+    X, _, y = _separable_data([0, 1])
+    clf = QuanticSVM(
+        quantum=True,
+        verbose=False,
+        seed=42,
+        use_qiskit_symb=False,
+        gen_feature_map=gen_x_feature_map(),
+    ).fit(X, y)
+    clf._classifier.predict_proba = lambda X: np.eye(2)[1 - y]
+    np.testing.assert_array_equal(clf.predict(X), y)
+
+
+def test_svm_seed_makes_proba_reproducible():
+    rs = np.random.RandomState(42)
+    X, y = rs.normal(size=(20, 2)), np.arange(20) % 2
+    probas = [
+        QuanticSVM(quantum=False, verbose=False, seed=seed).fit(X, y).predict_proba(X)
+        for seed in (1, 1, 2)
+    ]
+    np.testing.assert_array_equal(probas[0], probas[1])
+    assert not np.allclose(probas[0], probas[2])

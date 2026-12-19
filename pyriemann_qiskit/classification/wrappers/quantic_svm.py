@@ -1,8 +1,6 @@
 """Quantum-enhanced SVM classifier."""
 
-import numpy as np
 from qiskit_machine_learning.algorithms import QSVC, PegasosQSVC
-from scipy.special import softmax
 from sklearn.svm import SVC
 
 from ...utils.hyper_params_factory import gen_zz_feature_map
@@ -37,6 +35,11 @@ class QuanticSVM(QuanticClassifierBase):
     .. versionchanged:: 0.6.0
         Migrate to Qiskit 2.x: use ``BackendSamplerV2`` via base class.
         Moved to :mod:`pyriemann_qiskit.classification.wrappers.quantic_svm`.
+    .. versionchanged:: 0.7.0
+        `predict` uses the decision function of QSVC instead of `predict_proba`.
+        With few training samples, the two methods can disagree because
+        probabilities are calibrated with an internal cross-validation.
+        `seed` is also used for this cross-validation.
 
     Parameters
     ----------
@@ -72,7 +75,8 @@ class QuanticSVM(QuanticClassifierBase):
                       default=Callable[int, ZZFeatureMap]
         Function generating a feature map to encode data into a quantum state.
     seed : int | None, default=None
-        Random seed for the simulation
+        Random seed for the simulation and for the probability estimates
+        of (Q)SVC.
     use_fidelity_state_vector_kernel: boolean, default=True
         if True, use a FidelitystatevectorKernel for simulation.
     use_qiskit_symb: boolean, default=True
@@ -162,11 +166,16 @@ class QuanticSVM(QuanticClassifierBase):
                     C=self.C,
                     max_iter=max_iter,
                     probability=True,
+                    random_state=self.seed,
                 )
         else:
             max_iter = -1 if self.max_iter is None else self.max_iter
             classifier = SVC(
-                gamma=self.gamma, C=self.C, max_iter=max_iter, probability=True
+                gamma=self.gamma,
+                C=self.C,
+                max_iter=max_iter,
+                probability=True,
+                random_state=self.seed,
             )
         return classifier
 
@@ -183,10 +192,5 @@ class QuanticSVM(QuanticClassifierBase):
         y_pred : ndarray, shape (n_samples,)
             Predicted class labels.
         """
-        if isinstance(self._classifier, QSVC):
-            probs = softmax(self.predict_proba(X))
-            labels = [np.argmax(prob) for prob in probs]
-        else:
-            labels = self._predict(X)
-        self._log("Prediction finished.")
+        labels = self._predict(X)
         return self._map_indices_to_classes(labels)
