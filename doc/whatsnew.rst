@@ -15,6 +15,8 @@ v0.7.0 (dev)
   ``score`` raises a ``ValueError`` for labels not seen during ``fit``.
 - ``QuanticNCH.predict`` returns the original labels. Before, it returned class
   indices, so results change for labels other than 0, ..., n_classes - 1.
+- ``predict`` is implemented in ``QuanticClassifierBase`` instead of in each
+  quantum classifier wrapper.
 - ``QuanticSVM.predict`` uses the decision function of QSVC instead of its
   probability estimates, which are unreliable with few training samples.
   ``seed`` is now used for the probability estimates of SVC and QSVC.

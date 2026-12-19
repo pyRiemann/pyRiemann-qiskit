@@ -183,10 +183,6 @@ class QuanticNCH(QuanticClassifierBase):
 
         return classifier
 
-    def predict(self, X):
-        # self._log("QuanticNCH Predict")
-        return self._map_indices_to_classes(self._predict(X))
-
     def transform(self, X):
         # self._log("QuanticNCH Transform")
         return self._classifier.transform(X)

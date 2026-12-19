@@ -63,6 +63,7 @@ class QuanticClassifierBase(ClassifierMixin, BaseEstimator):
         Moved to \
             :mod:`pyriemann_qiskit.classification.wrappers.quantic_classifier_base`.
     .. versionchanged:: 0.7.0
+        Add `predict`, which was implemented in each sub-class.
         Support labels of any type, such as strings.
         `score` raises an error if `y` contains labels not seen during `fit`.
 
@@ -230,6 +231,21 @@ class QuanticClassifierBase(ClassifierMixin, BaseEstimator):
         result = self._classifier.predict(X)
         self._log("Prediction finished.")
         return result
+
+    def predict(self, X):
+        """Predict class labels for samples in X.
+
+        Parameters
+        ----------
+        X : ndarray, shape (n_samples, n_features)
+            Test samples.
+
+        Returns
+        -------
+        y_pred : ndarray, shape (n_samples,)
+            Predicted class labels.
+        """
+        return self._map_indices_to_classes(self._predict(X))
 
     def predict_proba(self, X):
         """Predict class probabilities for X.

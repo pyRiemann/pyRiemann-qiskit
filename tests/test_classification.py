@@ -395,6 +395,7 @@ def test_predict_proba_fallback(labels):
     X, y = np.column_stack([indices, indices]).astype(float), classes[indices]
     clf = _NoProbaWrapper(quantum=False, verbose=False).fit(X, y)
 
+    np.testing.assert_array_equal(clf.predict(X), y)
     proba = clf.predict_proba(X)
     assert proba.shape == (len(y), len(classes))
     np.testing.assert_allclose(proba.sum(axis=1), 1)
