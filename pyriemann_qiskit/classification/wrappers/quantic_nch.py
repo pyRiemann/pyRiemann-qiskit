@@ -30,6 +30,7 @@ class QuanticNCH(QuanticClassifierBase):
         :class:`qiskit_algorithms.optimizers.SciPyOptimizer` instead of a
         `qiskit_optimization.algorithms.OptimizationAlgorithm`.
         Add `backend` and `pkit_optimizer` parameters.
+        `predict` returns the original labels instead of class indices.
 
     Parameters
     ----------
@@ -181,10 +182,6 @@ class QuanticNCH(QuanticClassifierBase):
         )
 
         return classifier
-
-    def predict(self, X):
-        # self._log("QuanticNCH Predict")
-        return self._predict(X)
 
     def transform(self, X):
         # self._log("QuanticNCH Transform")
