@@ -62,6 +62,9 @@ class QuanticClassifierBase(ClassifierMixin, BaseEstimator):
         Migrate to Qiskit 2.x: replace ``BackendSampler`` with ``BackendSamplerV2``.
         Moved to \
             :mod:`pyriemann_qiskit.classification.wrappers.quantic_classifier_base`.
+    .. versionchanged:: 0.7.0
+        Support labels of any type, such as strings.
+        `score` raises an error if `y` contains labels not seen during `fit`.
 
     Attributes
     ----------
@@ -138,18 +141,13 @@ class QuanticClassifierBase(ClassifierMixin, BaseEstimator):
             print("[QClass] ", *values)
 
     def _map_classes_to_indices(self, y):
-        y_copy = y.copy()
-        n_classes = len(self.classes_)
-        for idx in range(n_classes):
-            y_copy[y == self.classes_[idx]] = idx
-        return y_copy
+        unknown = np.setdiff1d(y, self.classes_)
+        if len(unknown) > 0:
+            raise ValueError(f"y contains labels not seen during fit: {unknown}")
+        return np.searchsorted(self.classes_, y)
 
     def _map_indices_to_classes(self, y):
-        y_copy = np.array(y.copy())
-        n_classes = len(self.classes_)
-        for idx in range(n_classes):
-            y_copy[np.array(y).transpose() == idx] = self.classes_[idx]
-        return np.array(y_copy)
+        return self.classes_[np.asarray(y).astype(int)]
 
     def fit(self, X, y):
         """Fit the quantum classifier using training data.
@@ -259,17 +257,9 @@ class QuanticClassifierBase(ClassifierMixin, BaseEstimator):
                 "No predict_proba method available.\
                        Computing softmax probabilities..."
             )
-            proba = self._classifier.predict(X)
-            proba = [
-                np.array(
-                    [
-                        1 if c == self.classes_[i] else 0
-                        for i in range(len(self.classes_))
-                    ]
-                )
-                for c in proba
-            ]
-            proba = softmax(proba, axis=0)
+            # The nested classifier is trained on class indices, not on labels
+            indices = np.asarray(self._classifier.predict(X)).astype(int)
+            proba = softmax(np.eye(len(self.classes_))[indices], axis=1)
         else:
             proba = self._classifier.predict_proba(X)
 

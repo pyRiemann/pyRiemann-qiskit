@@ -8,6 +8,13 @@ What's new in the package
 v0.7.0 (dev)
 ------------
 
+- Fix ``QuanticClassifierBase.predict_proba`` for nested classifiers without
+  ``predict_proba``: probabilities are normalized per sample, and predictions
+  are matched with class indices instead of labels.
+- Quantum classifier wrappers support labels of any type, such as strings.
+  ``score`` raises a ``ValueError`` for labels not seen during ``fit``.
+- ``QuanticNCH.predict`` returns the original labels. Before, it returned class
+  indices, so results change for labels other than 0, ..., n_classes - 1.
 - Fix ``QuantumStateDiscriminator.fit``: each trial is normalized to unit trace
   before averaging, so every trial has the same weight in its class state
   whatever its power. Before, the covariances were averaged and normalized
