@@ -1,10 +1,10 @@
-from unittest.mock import patch
-
 import numpy as np
 from conftest import FixedPredClassifier
 from sklearn.base import ClassifierMixin
+from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.svm import SVC
+from sklearn.tree import DecisionTreeClassifier
 
 from pyriemann_qiskit.ensemble import JudgeClassifier
 
@@ -158,11 +158,7 @@ def test_predict_proba_judge_called_on_partial_disagreement():
     estimator = JudgeClassifier(judge, [c1, c2])
     estimator.fit(X, y)
 
-    with patch(
-        "pyriemann_qiskit.ensemble.union_of_diff",
-        return_value=np.array([False, True, False]),
-    ):
-        estimator.predict_proba(X)
+    estimator.predict_proba(X)
 
     assert len(call_log) == 1, "judge.predict_proba was not called"
     np.testing.assert_array_equal(call_log[0], [[1.0]])
@@ -177,10 +173,45 @@ def test_predict_proba_judge_not_called_when_all_agree():
     estimator = JudgeClassifier(judge, [clf, clf])
     estimator.fit(X, y)
 
-    with patch(
-        "pyriemann_qiskit.ensemble.union_of_diff",
-        return_value=np.array([False, False]),
-    ):
-        estimator.predict_proba(X)
+    estimator.predict_proba(X)
 
     assert len(call_log) == 0, "judge.predict_proba was called unexpectedly"
+
+
+def test_predict_proba_real_classifiers():
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(60, 3))
+    y = (X[:, 0] + rng.normal(size=60) > 0).astype(int)
+    c1, c2 = LogisticRegression(), DecisionTreeClassifier(max_depth=1)
+    judge = LogisticRegression()
+    estimator = JudgeClassifier(judge, [c1, c2]).fit(X, y)
+
+    proba = estimator.predict_proba(X)
+
+    disagree = c1.predict(X) != c2.predict(X)
+    assert disagree.any() and not disagree.all()
+    mean_proba = (c1.predict_proba(X) + c2.predict_proba(X)) / 2
+    np.testing.assert_allclose(proba[~disagree], mean_proba[~disagree])
+    np.testing.assert_allclose(proba[disagree], judge.predict_proba(X[disagree]))
+    np.testing.assert_array_equal(
+        estimator.classes_[proba.argmax(axis=1)], estimator.predict(X)
+    )
+
+
+def test_predict_proba_judge_trained_on_subset_of_classes():
+    X = np.array([[0.0], [1.0], [2.0]])
+    y = np.array(["a", "b", "c"])
+
+    class _ThreeClasses(FixedPredClassifier):
+        def predict_proba(self, X):
+            return np.full((len(X), 3), 1 / 3)
+
+    # Classifiers disagree on "a" and "c" only, so the judge never sees "b"
+    c1 = _ThreeClasses(["a", "b", "c"])
+    c2 = _ThreeClasses(["b", "b", "b"])
+    judge = DecisionTreeClassifier()
+    estimator = JudgeClassifier(judge, [c1, c2]).fit(X, y)
+
+    np.testing.assert_allclose(
+        estimator.predict_proba(X), [[1, 0, 0], [1 / 3] * 3, [0, 0, 1]]
+    )

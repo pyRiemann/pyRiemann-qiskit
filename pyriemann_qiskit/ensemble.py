@@ -106,8 +106,9 @@ class JudgeClassifier(ClassifierMixin, BaseEstimator):
     def predict_proba(self, X):
         """Predict class probabilities for samples in X.
 
-        Returns averaged probabilities from base classifiers when they agree.
-        When classifiers disagree, returns probabilities from the judge classifier.
+        Returns averaged probabilities from base classifiers when they predict the
+        same label. When predicted labels differ, returns probabilities from the
+        judge classifier.
 
         Parameters
         ----------
@@ -119,10 +120,18 @@ class JudgeClassifier(ClassifierMixin, BaseEstimator):
         proba : ndarray, shape (n_samples, n_classes)
             Class probabilities for each sample.
         """
-        ys = [clf.predict_proba(X) for clf in self.clfs]
-        predict_proba = sum(ys) / len(ys)
-        mask = union_of_diff(*ys)
+        probas = [clf.predict_proba(X) for clf in self.clfs]
+        predict_proba = sum(probas) / len(probas)
+        # As in `predict`, classifiers disagree when their labels differ.
+        mask = union_of_diff(*[clf.predict(X) for clf in self.clfs])
         if not mask.any():
             return predict_proba
-        predict_proba[mask] = self.judge.predict_proba(X[mask])
+        # The judge is trained on a subset of the samples, so it may not know
+        # all the classes: those have a null probability.
+        judge_classes = getattr(self.judge, "classes_", self.classes_)
+        judge_proba = np.zeros((mask.sum(), len(self.classes_)))
+        judge_proba[:, np.searchsorted(self.classes_, judge_classes)] = (
+            self.judge.predict_proba(X[mask])
+        )
+        predict_proba[mask] = judge_proba
         return predict_proba

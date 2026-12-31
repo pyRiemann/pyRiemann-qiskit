@@ -31,6 +31,9 @@ v0.7.0 (dev)
   before averaging, so every trial has the same weight in its class state
   whatever its power. Before, the covariances were averaged and normalized
   afterwards.
+- Fix ``JudgeClassifier.predict_proba``, which raised a ``TypeError``. The judge is
+  used when the predicted labels differ, as in ``predict``. Classes that the judge
+  has not seen during ``fit`` have a null probability.
 - Add ``SelfAlignAdapter`` in ``pyriemann_qiskit.utils.transfer``: each subject
   is re-centered and re-scaled on its own trials, without labels, and the
   prediction batch is aligned the same way. ``TLCrossSubjectEvaluation`` now
