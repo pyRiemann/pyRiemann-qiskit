@@ -113,6 +113,8 @@ class NearestConvexHull(ClassifierMixin, TransformerMixin, BaseEstimator):
         for c in self.classes_:
             self.matrices_per_class_[c] = X[y == c]
 
+        return self
+
     def _process_sample_min_hull(self, x):
         """Finds the closest matrices and uses them to build a single hull per class"""
         dists = []

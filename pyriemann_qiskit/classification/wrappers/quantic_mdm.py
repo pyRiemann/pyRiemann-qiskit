@@ -201,19 +201,3 @@ class QuanticMDM(QuanticClassifierBase):
             self._classifier.covmeans_ = self.regularization.fit_transform(
                 self._classifier.covmeans_
             )
-
-    def predict(self, X):
-        """Predict class labels for samples in X.
-
-        Parameters
-        ----------
-        X : ndarray, shape (n_samples, n_features)
-            Test samples.
-
-        Returns
-        -------
-        y_pred : ndarray, shape (n_samples,)
-            Predicted class labels.
-        """
-        labels = self._predict(X)
-        return self._map_indices_to_classes(labels)
