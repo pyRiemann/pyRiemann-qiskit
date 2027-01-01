@@ -57,8 +57,8 @@ class NdRobustScaler(TransformerMixin):
 
     Returns
     -------
-    self : NdRobustScaler instance
-        The NdRobustScaler instance.
+    X_new : ndarray, shape (n_matrices, n_features, n_samples)
+        The scaled matrices. The input is not modified.
     """
 
     def transform(self, X, **kwargs):
@@ -67,9 +67,10 @@ class NdRobustScaler(TransformerMixin):
             raise ValueError(
                 "Input has not the same number of features as the fitted scaler"
             )
-        for i in range(n_features):
-            X[:, i, :] = self._scalers[i].transform(X[:, i, :])
-        return X
+        return np.stack(
+            [self._scalers[i].transform(X[:, i, :]) for i in range(n_features)],
+            axis=1,
+        )
 
 
 class Vectorizer(BaseEstimator, TransformerMixin):
