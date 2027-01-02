@@ -185,6 +185,7 @@ class AndersonAccelerationOptimizer(Optimizer):
             # For wraparound correction: period column-vector broadcasts
             # over m_k columns
             period_col = period_b[:, np.newaxis]
+            periodic_col = periodic[:, np.newaxis]
 
         iteration = 0
         for iteration in range(self._maxiter):
@@ -243,11 +244,12 @@ class AndersonAccelerationOptimizer(Optimizer):
                 Delta_W = np.diff(W_arr, axis=0).T  # shape (n, m_k)
                 Delta_R = np.diff(R_arr, axis=0).T
 
-                # For angles, handle wraparound in tangent-space differences
+                # Periodic angles: undo the jump of 2*pi introduced by the retraction.
+                # Other parameters are not wrapped, so their differences are kept.
+                # Residuals are steps, not angles: their differences never wrap.
                 if bounds is not None:
-                    for dmat in (Delta_W, Delta_R):
-                        mask = np.abs(dmat) > period_col / 2
-                        dmat -= np.where(mask, np.sign(dmat) * period_col, 0.0)
+                    mask = periodic_col & (np.abs(Delta_W) > period_col / 2)
+                    Delta_W -= np.where(mask, np.sign(Delta_W) * period_col, 0.0)
 
                 m_k = Delta_W.shape[1]
 
