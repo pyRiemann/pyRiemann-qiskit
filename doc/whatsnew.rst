@@ -27,6 +27,9 @@ v0.7.0 (dev)
   scikit-learn 1.9.
 - Fix ``NearestConvexHull.fit``, which returned ``None`` instead of the instance.
   ``fit_transform`` and chained calls such as ``fit(X, y).predict(X)`` raised an error.
+- Fix ``AndersonAccelerationOptimizer`` with non-periodic bounds, such as the
+  ``[0, pi]`` bounds of QIOCE: parameter changes larger than 0.5 were altered as
+  if the parameter had a period of 1, which could slow down or prevent convergence.
 - Fix ``QuantumStateDiscriminator.fit``: each trial is normalized to unit trace
   before averaging, so every trial has the same weight in its class state
   whatever its power. Before, the covariances were averaged and normalized
