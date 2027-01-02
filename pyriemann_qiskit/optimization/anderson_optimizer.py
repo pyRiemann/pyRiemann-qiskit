@@ -139,7 +139,8 @@ class AndersonAccelerationOptimizer(Optimizer):
         jac : callable, optional
             Gradient function (not used, included for compatibility).
         bounds : list of tuples, optional
-            Parameter bounds (not enforced in current implementation).
+            Parameter bounds. A bound spanning exactly ``2*pi`` is
+            treated as periodic (wrapped); any other bound is clipped.
 
         Returns
         -------
