@@ -51,6 +51,10 @@ jobs:
       run: |
         python -m pip install .[tests]
 
+    - name: Download MNE sample data
+      run: |
+        python .github/scripts/download_mne_sample.py
+
     - name: Test with pytest (all tests on main branch)
       if: github.ref == 'refs/heads/main'
       run: |
